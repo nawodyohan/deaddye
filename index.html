@@ -13,8 +13,6 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #end a{color:#fff;text-underline-offset:5px}#end a:hover{color:#ffb08a}
 #end a:focus-visible{outline:2px solid #fff;outline-offset:4px}
 #snd{position:fixed;right:20px;bottom:18px;font:inherit;font-size:16px;color:#e8e2de;background:#0b0707b3;border:1px solid #e8e2de66;padding:9px 14px;cursor:pointer;z-index:2}#snd:hover{border-color:#fff}#snd:focus-visible{outline:2px solid #fff;outline-offset:3px}
-#pick{position:fixed;top:14px;left:0;right:0;margin:auto;width:max-content;max-width:94vw;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:16px;z-index:2;text-shadow:0 1px 6px #000}
-#pick div{display:flex;gap:6px}#pick button{width:44px;height:44px;font:inherit;color:#e8e2de;background:#0b0707b3;border:1px solid #e8e2de66;cursor:pointer}#pick button:hover{border-color:#fff}#pick button[aria-pressed=true]{background:#e8e2de;color:#0b0707}#pick button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #load{position:fixed;left:50%;top:50%;width:min(300px,70vw);transform:translate(-50%,-50%);transition:opacity .45s}#load.done{opacity:0}
 #load p{display:flex;font-size:22px;line-height:1.3}#load i{font-style:normal;width:1.12em;text-align:center;color:#ff7a3c}#load i.ok{color:#fff}#pct{margin-left:auto;font-variant-numeric:tabular-nums}
 #load[data-note]::after{content:attr(data-note);display:block;margin-top:10px;font-size:16px}
@@ -33,11 +31,10 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 <div id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><p aria-hidden="true"><span id="word" style="display:flex"></span><span id="pct">0%</span></p><div id="bar"><b></b></div></div>
 <button id="enter">Click to enter</button>
 <button id="snd" aria-pressed="true">Sound on</button>
-<div id="pick" role="group" aria-label="Sound test"><div></div><span aria-live="polite"></span></div>
 <div id="cue" aria-hidden="true"></div>
 <div id="end"><span>Painted by hand with bleach. One of one.</span><a href="https://www.facebook.com/profile.php?id=61593598276197">See the work on Facebook</a></div>
 
-<script src="files.js"></script><script src="sound/list.js"></script>
+<script src="files.js"></script><script src="sound/info.js"></script>
 <script id="fs" type="x-shader">#version 300 es
 precision highp float;
 uniform vec2 R,M,T,bgS; uniform float t,F,clipA,portrait,nameOn,px;
@@ -129,39 +126,19 @@ void main(){
 <script>
 const $=s=>document.querySelector(s),cv=$('#c'),D=window.DF,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gl=cv.getContext('webgl2',{antialias:false,powerPreference:'high-performance'});
-// Sound is made in code, in a cybersigilism mood: dark sub drone, ghostly detuned voices, stuttering digital shards.
-// Everything is pitched (D, Eb, F, A). No bells and no hiss: every tone fades in softly and rings out in a large dark room.
+// The loading animation has one recorded sound (tools/sound_samples.py, number 1, Ghost cathedral) that fades to silence.
+// The short cues when the name moves are made here: pitched tones only, no bells and no hiss.
 const S={on:false,want:true,ctx:null,
  ok(){return this.on&&this.ctx.state==='running'},
  start(){if(!this.ctx){const a=this.ctx=new AudioContext(),m=this.out=a.createGain();m.gain.value=0;const l=a.createDynamicsCompressor();m.connect(l).connect(a.destination);
    const n=a.sampleRate*3.4|0,b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const q=i/n;y+=(Math.random()*2-1-y)*(.5*(1-q)+.05);d[i]=y*Math.pow(1-q,2.6)*Math.min(1,i/900)}}
-   const room=this.room=a.createConvolver(),w=a.createGain();room.buffer=b;w.gain.value=.9;room.connect(w).connect(m);
-   // everything that keeps sounding goes through these two, so it can fade away after loading
-   const bed=this.bed=a.createGain(),bedR=this.bedR=a.createGain();bed.connect(m);bedR.connect(room);
-   const lfo=(p,f,d)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=d;o.connect(g).connect(p);o.start()};
-   // sub drone
-   for(const [f,g] of [[36.7,.20],[73.4,.13]]){const o=a.createOscillator(),v=a.createGain();o.frequency.value=f;v.gain.value=g;lfo(v.gain,.07+g/4,g*.3);o.connect(v).connect(bed);o.start()}
-   // detuned dark body
-   const x=a.createBiquadFilter(),v=a.createGain();x.type='lowpass';x.frequency.value=260;x.Q.value=5;v.gain.value=.05;lfo(x.frequency,.06,130);x.connect(v);v.connect(bed);v.connect(bedR);
-   for(const f of [73.1,73.9,110.3]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(x);o.start()}
-   // ghost choir, drifting in and out
-   [[293.7,.05],[349.2,.041],[440,.033]].forEach(([f,r])=>this.voice(f,.016,r,bed,lfo));}
+   const room=this.room=a.createConvolver(),w=a.createGain();room.buffer=b;w.gain.value=.9;room.connect(w).connect(m);}
   this.ctx.resume();this.on=this.want=true;this.out.gain.setTargetAtTime(.55,this.ctx.currentTime,.4);this.ui()},
- // sound test: one finished recording carries the whole loading animation
- play(){if(!this.on||!sample)return;const a=this.ctx,g=a.createGain(),s=a.createBufferSource();this.cut();s.buffer=sample;s.connect(g).connect(a.destination);s.start();this.now={g,s};this.bed.gain.value=this.bedR.gain.value=0},
+ // the recording carries the whole loading animation
+ play(){if(!this.on||!sample)return;const a=this.ctx,g=a.createGain(),s=a.createBufferSource();this.cut();s.buffer=sample;s.connect(g).connect(a.destination);s.start();this.now={g,s}},
  cut(){if(!this.now)return;const {g,s}=this.now,t=this.ctx.currentTime;g.gain.setTargetAtTime(0,t,.06);s.stop(t+.5);this.now=null},
- // loading is over: the drone and voices sink into silence over about six seconds
- fade(){if(!this.ctx||sample){if(this.bed)this.bed.gain.value=this.bedR.gain.value=0;return}const t=this.ctx.currentTime;for(const g of [this.bed.gain,this.bedR.gain]){g.setValueAtTime(1,t+.5);g.setTargetAtTime(0,t+.5,1.5);g.setValueAtTime(0,t+12)}},
  stop(){this.on=this.want=false;this.cut();if(this.ctx)this.out.gain.setTargetAtTime(0,this.ctx.currentTime,.12);this.ui()},
  ui(){const b=$('#snd');b.textContent=this.want?'Sound on':'Sound off';b.setAttribute('aria-pressed',this.want)},
- // an "ah" shaped from two saws and two mouth resonances
- voice(f,g,rate,m,lfo){const a=this.ctx,v=a.createGain();v.gain.value=g;lfo(v.gain,rate,g*.9);v.connect(this.bedR);v.connect(m);
-  for(const [k,q] of [[700,7],[1150,9]]){const x=a.createBiquadFilter();x.type='bandpass';x.frequency.value=k;x.Q.value=q;x.connect(v);lfo(x.frequency,rate*1.7,90);
-   for(const c of [-9,8]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;o.connect(x);o.start()}}},
- // molten fill: a chord pulled upward that cuts off exactly when the background bursts
- rise(d){if(!this.on)return;const a=this.ctx,t=a.currentTime+.03,x=a.createBiquadFilter(),v=a.createGain();x.type='lowpass';x.Q.value=6;x.frequency.setValueAtTime(110,t);x.frequency.exponentialRampToValueAtTime(2300,t+d);
-  v.gain.setValueAtTime(.0004,t);v.gain.exponentialRampToValueAtTime(.17,t+d-.02);v.gain.linearRampToValueAtTime(0,t+d+.03);x.connect(v);v.connect(this.out);v.connect(this.room);
-  for(const f of [73.4,110,146.8,155.6])for(const c of [-12,11]){const o=a.createOscillator();o.type='sawtooth';o.detune.value=c;o.frequency.setValueAtTime(f*.5,t);o.frequency.exponentialRampToValueAtTime(f,t+d);o.connect(x);o.start(t);o.stop(t+d+.1)}},
  thump(g){if(!this.ok())return;const a=this.ctx,t=a.currentTime,o=a.createOscillator(),v=a.createGain();o.frequency.setValueAtTime(105,t);o.frequency.exponentialRampToValueAtTime(36.7,t+.35);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*1.5,t+.006);v.gain.exponentialRampToValueAtTime(.0005,t+1.1);o.connect(v);v.connect(this.out);o.start(t);o.stop(t+1.2)},
  // metal sets: glassy cluster that swells out of nothing and dissolves (no struck attack)
  glass(g=.05){if(!this.ok())return;const a=this.ctx,t=a.currentTime;[587.3,622.3,880,1174.7,1396.9].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),s=.35+i*.09;o.frequency.setValueAtTime(f*.985,t);o.frequency.linearRampToValueAtTime(f,t+s);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g/(1+i*.5),t+s);v.gain.setTargetAtTime(0,t+s,.38);o.connect(v);v.connect(this.room);o.start(t);o.stop(t+3.2)})},
@@ -170,13 +147,13 @@ const S={on:false,want:true,ctx:null,
   c.gain.setValueAtTime(0,t);let q=0,w=.11;while(q<d){c.gain.setTargetAtTime(1,t+q,.004);c.gain.setTargetAtTime(0,t+q+w*.5,.006);q+=w;w=Math.max(.022,w*.86)}c.gain.setTargetAtTime(0,t+d,.01);
   x.type='lowpass';x.frequency.value=3200;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+d*.6);v.gain.linearRampToValueAtTime(0,t+d+.05);o.connect(c).connect(x).connect(v);v.connect(this.out);v.connect(this.room);o.start(t);o.stop(t+d+.1)},
  slide(up){this.shard(up?587.3:440,.07,.75,up);this.shard(up?880:622.3,.035,.6,up)}};
-$('#snd').onclick=()=>{if(S.want)S.stop();else if(entered){S.start();if(forged)S.fade();S.glass(.04)}else{S.want=true;S.ui()}};
+$('#snd').onclick=()=>{if(S.want)S.stop();else if(entered){S.start();S.glass(.04)}else{S.want=true;S.ui()}};
 // Browsers block sound until a click, tap or key press. If this one allows it, go straight in;
 // if not, wait on the chalk outline so the molten fill and its sound begin together.
 let entered=0,sample=null;
 function enter(){if(entered)return;entered=performance.now();$('#enter').classList.remove('show');
- removeEventListener('pointerup',go);removeEventListener('keydown',go);if(S.want){S.start();sample?S.play():S.rise(2.28)}}
-const go=e=>{if(e.type==='keydown'&&/^(Tab|Shift|Control|Alt|Meta|Escape)/.test(e.key))return;if(!(e.target.closest&&e.target.closest('#snd,#pick,a')))enter()};
+ removeEventListener('pointerup',go);removeEventListener('keydown',go);if(S.want){S.start();S.play()}}
+const go=e=>{if(e.type==='keydown'&&/^(Tab|Shift|Control|Alt|Meta|Escape)/.test(e.key))return;if(!(e.target.closest&&e.target.closest('#snd,a')))enter()};
 function gate(){addEventListener('pointerup',go);addEventListener('keydown',go);
  let a;try{a=new AudioContext()}catch{return enter()}
  setTimeout(()=>{const ok=a.state==='running';a.close();if(ok)enter();else if(!entered)$('#enter').classList.add('show')},700)}
@@ -184,7 +161,7 @@ document.addEventListener('visibilitychange',()=>{if(S.ctx)document.hidden?S.ctx
 let was=0,rung=false,forged=false;
 const ready=()=>document.body.classList.remove('loading');
 let failed=false;
-function fail(why){if(failed)return;failed=true;console.error(why);for(const q of ['#load','#pick','#snd','#enter','#cue','#c'])$(q)?.remove();
+function fail(why){if(failed)return;failed=true;console.error(why);for(const q of ['#load','#snd','#enter','#cue','#c'])$(q)?.remove();
  document.documentElement.style.background=`#0b0707 url(still${innerWidth<innerHeight*.95?'-phone':''}.jpg) center/cover fixed`;ready();const e=$('#end');e.style.cssText='opacity:1;visibility:visible';
  const m=document.createElement('p');m.id='why';m.innerHTML='<b></b><br><button>Try again</button>';m.firstChild.textContent='The animation could not start: '+String(why).replace(/^Uncaught (Error: )?/,'');m.lastChild.onclick=()=>location.reload();document.body.append(m)}
 addEventListener('error',e=>{if(e.message&&!entered)fail(e.message)});
@@ -227,7 +204,7 @@ if(window.DeviceOrientationEvent){addEventListener('deviceorientation',onTilt);
  if(DeviceOrientationEvent.requestPermission)addEventListener('touchend',()=>{if(!tilt&&!still)DeviceOrientationEvent.requestPermission().catch(()=>{})},{once:true})}
 // a small knock: the metal shakes on screen, and phones that allow it vibrate too (iPhone does not)
 let shake=0,burst=false;
-function knock(px,pattern){if(still)return;shake=px;if(!sample||forged)S.thump(px*.07);if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate(pattern)}
+function knock(px,pattern){if(still)return;shake=px;if(forged)S.thump(px*.07);if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate(pattern)}
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,mix=(a,b,k)=>a+(b-a)*k,cl=x=>Math.min(1,Math.max(0,x));
 let sx=0,sy=0;const DUR=4200,HOLD=.17;
 function frame(now){if(failed)return;
@@ -235,7 +212,7 @@ function frame(now){if(failed)return;
  const force=window.__dd||{};
  const F=force.F??(still?1:Math.min(HOLD,(now-T0)/DUR)+(entered?cl((now-entered)/DUR)*(1-HOLD):0));
  if(F>.62&&!burst){burst=true;knock(5,[35,45,60,40,25])}
- if(F>.93&&!forged){forged=true;if(!sample)S.glass();S.fade()}
+ if(F>.93&&!forged){forged=true}
  if(F>=.9999&&document.body.classList.contains('loading'))ready();
  if(dirty){dirty=false;size()}
  const W=cv.width,H=cv.height,time=force.t??(still?0:now/1000);
@@ -277,10 +254,10 @@ function scramble(now){const goal=loaded?1:Math.min(.97,got/total);if(goal>shown
 requestAnimationFrame(scramble);
 const local=location.protocol==='file:';let embedded;
 async function get(f){
- if(local&&f.startsWith('sound/')){if(!window.DDS)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='sound/embedded.js';e.onload=ok;e.onerror=no;document.head.append(e)});got+=D.size[f];return DDS[f.slice(6)-1]}
+ if(local&&f==='sound'){if(!window.DDS)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='sound/embedded.js';e.onload=ok;e.onerror=no;document.head.append(e)});got+=D.size[f];return DDS}
  if(local){embedded??=new Promise((ok,no)=>{const e=document.createElement('script');e.src='assets.js';e.onload=ok;e.onerror=no;document.head.append(e)});await embedded;got+=D.size[f];return DD[f]}
  // weak connections: a transfer that goes quiet for 10 s is dropped, and every retry continues from the bytes already here
- const url=`${f.startsWith('sound/')?f+'.mp3':'img/'+f+'.webp'}?v=${D.size[f]}`;let parts=[],have=0;
+ const url=`${f==='sound'?'sound/loading.mp3':'img/'+f+'.webp'}?v=${D.size[f]}`;let parts=[],have=0;
  for(let fails=0;;){const stop=new AbortController,before=have;let quiet;const alive=()=>{clearTimeout(quiet);quiet=setTimeout(()=>stop.abort(),10000)};
   try{alive();const a=await fetch(url,{signal:stop.signal,cache:have?'no-store':'default',headers:have?{Range:`bytes=${have}-`}:{}});
    if(!a.ok)throw Error('HTTP '+a.status);
@@ -288,7 +265,7 @@ async function get(f){
    const len=+a.headers.get('content-length'),want=len&&!a.headers.get('content-encoding')?have+len:0,rd=a.body.getReader();
    for(;;){const {done,value}=await rd.read();if(done)break;alive();parts.push(value);have+=value.length;got+=value.length}
    if(want&&have<want)throw Error('cut off');
-   clearTimeout(quiet);return URL.createObjectURL(new Blob(parts,{type:f.startsWith('sound/')?'audio/mpeg':'image/webp'}))
+   clearTimeout(quiet);return URL.createObjectURL(new Blob(parts,{type:f==='sound'?'audio/mpeg':'image/webp'}))
   }catch(e){clearTimeout(quiet);fails=have>before?0:fails+1;if(fails>7)throw Error('No internet connection ('+e.message+')');
    if(fails>1&&box.isConnected)box.dataset.note='Weak connection, trying again';await new Promise(k=>setTimeout(k,Math.min(5000,500+700*fails)))}}}
 // each screen fetches only what it shows; turning the phone sideways fetches the other name then
@@ -296,19 +273,10 @@ const tall=innerWidth<innerHeight*.95,logoFile=tall&&innerWidth*(devicePixelRati
 const names={true:{f:'name-phone',i:4},false:{f:'name',i:2}};
 const loadName=k=>{const n=names[k];return n.job??=get(n.f).then(s=>tex(n.i,s,'nm')).then(()=>{n.ready=true})};
 function nameFor(k){if(names[k].ready)return names[k];loadName(k).catch(()=>{});return names[!k]}
-// sound test: every refresh moves on to the next of the five; the buttons pick one and replay the animation
-const clips=window.DS||[],decoded=[],say=$('#pick span'),btns=clips.map((c,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label',`Sound ${i+1}: ${c.name}`);b.onclick=()=>choose(i);$('#pick div').append(b);return b});
-let turn=0,asked=0;try{turn=(+(localStorage.getItem('dd-sound')??-1)+1)%clips.length||0}catch{}
-const mark=(i,t)=>{btns.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));say.textContent=t||clips[i].name;try{localStorage.setItem('dd-sound',i)}catch{}};
-const clip=i=>decoded[i]??=get('sound/'+(i+1)).then(u=>fetch(u)).then(a=>a.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,44100).decodeAudioData(b)).catch(e=>{decoded[i]=null;throw e});
-async function choose(i){const id=++asked;mark(i,'Loading sound…');
- S.start();let b;try{b=await clip(i)}catch{if(id===asked)say.textContent='Sound did not load, try again';return}
- if(id!==asked)return;mark(i);sample=b;S.want=true;S.ui();if(!T0)return; // still loading: it plays when the page opens
- if(!entered){enter();return}
- scrollTo(0,0);sp=0;was=0;burst=forged=rung=false;entered=performance.now();S.play()}
-mark(turn);D.size=Object.assign({},D.size,Object.fromEntries(clips.map((c,i)=>['sound/'+(i+1),c.size])));
-total=D.size['sound/'+(turn+1)]+D.size.bg+D.size[logoFile]+D.size[names[tall].f];
-Promise.all([get('bg').then(s=>tex(0,s,'bg')),get(logoFile).then(s=>tex(1,s,'lg')),loadName(tall),clip(turn).then(b=>{if(!asked)sample=b}).catch(()=>{})]).then(()=>{loaded=true;return lineDone}).then(()=>{scrollTo(0,0);T0=prev=performance.now();gate();requestAnimationFrame(frame)})
+D.size.sound=(window.DS||{}).size||0;
+const loadSound=()=>get('sound').then(u=>fetch(u)).then(a=>a.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,44100).decodeAudioData(b)).then(b=>{sample=b}).catch(()=>{}); // the page still opens without it
+total=D.size.sound+D.size.bg+D.size[logoFile]+D.size[names[tall].f];
+Promise.all([get('bg').then(s=>tex(0,s,'bg')),get(logoFile).then(s=>tex(1,s,'lg')),loadName(tall),loadSound()]).then(()=>{loaded=true;return lineDone}).then(()=>{scrollTo(0,0);T0=prev=performance.now();gate();requestAnimationFrame(frame)})
  .catch(e=>fail(e.message));
 }
 </script></body></html>

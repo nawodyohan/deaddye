@@ -1,1 +1,0 @@
-window.DS=[{"name": "Ghost cathedral", "size": 105580}, {"name": "Digital blade", "size": 105580}, {"name": "Ice trance", "size": 105580}, {"name": "Blood sigil", "size": 105580}, {"name": "Wired angel", "size": 105580}]

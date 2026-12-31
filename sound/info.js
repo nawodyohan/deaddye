@@ -1,0 +1,1 @@
+window.DS={"name": "Ghost cathedral", "size": 105580}
