@@ -1,0 +1,1 @@
+window.DF={"size": {"bg": 30836, "logo": 479212, "name": 371814, "logo-phone": 309210, "name-phone": 196176}, "px": {"logo": 2040, "name": 2048, "logo-phone": 1280, "name-phone": 1280}, "logoSize": [1360, 1316.0], "nameSize": [448, 199.5], "bgSize": [1024, 1024]}
