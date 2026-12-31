@@ -131,20 +131,23 @@ const S={on:false,want:true,ctx:null,
  start(){if(!this.ctx){const a=this.ctx=new AudioContext(),m=this.out=a.createGain();m.gain.value=0;const l=a.createDynamicsCompressor();m.connect(l).connect(a.destination);
    const n=a.sampleRate*3.4|0,b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const q=i/n;y+=(Math.random()*2-1-y)*(.5*(1-q)+.05);d[i]=y*Math.pow(1-q,2.6)*Math.min(1,i/900)}}
    const room=this.room=a.createConvolver(),w=a.createGain();room.buffer=b;w.gain.value=.9;room.connect(w).connect(m);
+   // everything that keeps sounding goes through these two, so it can fade away after loading
+   const bed=this.bed=a.createGain(),bedR=this.bedR=a.createGain();bed.connect(m);bedR.connect(room);
    const lfo=(p,f,d)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=d;o.connect(g).connect(p);o.start()};
    // sub drone
-   for(const [f,g] of [[36.7,.20],[73.4,.13]]){const o=a.createOscillator(),v=a.createGain();o.frequency.value=f;v.gain.value=g;lfo(v.gain,.07+g/4,g*.3);o.connect(v).connect(m);o.start()}
+   for(const [f,g] of [[36.7,.20],[73.4,.13]]){const o=a.createOscillator(),v=a.createGain();o.frequency.value=f;v.gain.value=g;lfo(v.gain,.07+g/4,g*.3);o.connect(v).connect(bed);o.start()}
    // detuned dark body
-   const x=a.createBiquadFilter(),v=a.createGain();x.type='lowpass';x.frequency.value=260;x.Q.value=5;v.gain.value=.05;lfo(x.frequency,.06,130);x.connect(v);v.connect(m);v.connect(room);
+   const x=a.createBiquadFilter(),v=a.createGain();x.type='lowpass';x.frequency.value=260;x.Q.value=5;v.gain.value=.05;lfo(x.frequency,.06,130);x.connect(v);v.connect(bed);v.connect(bedR);
    for(const f of [73.1,73.9,110.3]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(x);o.start()}
    // ghost choir, drifting in and out
-   [[293.7,.05],[349.2,.041],[440,.033]].forEach(([f,r])=>this.voice(f,.016,r,m,lfo));
-   const flick=()=>{if(this.ok()&&!document.hidden)this.shard([1174.7,1244.5,1396.9,1760][Math.random()*4|0],.022,.5+Math.random()*.5);setTimeout(flick,4000+Math.random()*7000)};setTimeout(flick,9000)}
-  this.ctx.resume();this.on=this.want=true;this.out.gain.setTargetAtTime(.8,this.ctx.currentTime,.4);this.ui()},
+   [[293.7,.05],[349.2,.041],[440,.033]].forEach(([f,r])=>this.voice(f,.016,r,bed,lfo));}
+  this.ctx.resume();this.on=this.want=true;this.out.gain.setTargetAtTime(.55,this.ctx.currentTime,.4);this.ui()},
+ // loading is over: the drone and voices sink into silence over about six seconds
+ fade(){if(!this.ctx)return;const t=this.ctx.currentTime;for(const g of [this.bed.gain,this.bedR.gain]){g.setValueAtTime(1,t+.5);g.setTargetAtTime(0,t+.5,1.5);g.setValueAtTime(0,t+12)}},
  stop(){this.on=this.want=false;if(this.ctx)this.out.gain.setTargetAtTime(0,this.ctx.currentTime,.12);this.ui()},
  ui(){const b=$('#snd');b.textContent=this.want?'Sound on':'Sound off';b.setAttribute('aria-pressed',this.want)},
  // an "ah" shaped from two saws and two mouth resonances
- voice(f,g,rate,m,lfo){const a=this.ctx,v=a.createGain();v.gain.value=g;lfo(v.gain,rate,g*.9);v.connect(this.room);v.connect(m);
+ voice(f,g,rate,m,lfo){const a=this.ctx,v=a.createGain();v.gain.value=g;lfo(v.gain,rate,g*.9);v.connect(this.bedR);v.connect(m);
   for(const [k,q] of [[700,7],[1150,9]]){const x=a.createBiquadFilter();x.type='bandpass';x.frequency.value=k;x.Q.value=q;x.connect(v);lfo(x.frequency,rate*1.7,90);
    for(const c of [-9,8]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;o.connect(x);o.start()}}},
  // molten fill: a chord pulled upward that cuts off exactly when the background bursts
@@ -159,7 +162,7 @@ const S={on:false,want:true,ctx:null,
   c.gain.setValueAtTime(0,t);let q=0,w=.11;while(q<d){c.gain.setTargetAtTime(1,t+q,.004);c.gain.setTargetAtTime(0,t+q+w*.5,.006);q+=w;w=Math.max(.022,w*.86)}c.gain.setTargetAtTime(0,t+d,.01);
   x.type='lowpass';x.frequency.value=3200;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+d*.6);v.gain.linearRampToValueAtTime(0,t+d+.05);o.connect(c).connect(x).connect(v);v.connect(this.out);v.connect(this.room);o.start(t);o.stop(t+d+.1)},
  slide(up){this.shard(up?587.3:440,.07,.75,up);this.shard(up?880:622.3,.035,.6,up)}};
-$('#snd').onclick=()=>{if(S.want)S.stop();else if(entered){S.start();S.glass(.04)}else{S.want=true;S.ui()}};
+$('#snd').onclick=()=>{if(S.want)S.stop();else if(entered){S.start();if(forged)S.fade();S.glass(.04)}else{S.want=true;S.ui()}};
 // Browsers block sound until a click, tap or key press. If this one allows it, go straight in;
 // if not, wait on the chalk outline so the molten fill and its sound begin together.
 let entered=0;
@@ -203,7 +206,8 @@ function onTilt(e){if(e.beta==null||e.gamma==null||still)return;
  if(!tilt||Math.abs(e.gamma-g0)>60||Math.abs(e.beta-b0)>60){tilt=true;b0=e.beta;g0=e.gamma}
  b0+=(e.beta-b0)*.006;g0+=(e.gamma-g0)*.006;
  const a=(screen.orientation?.angle||0)*Math.PI/180,x=(e.gamma-g0)/20,y=(e.beta-b0)/20,c=v=>Math.max(-1,Math.min(1,v));
- mx=c(x*Math.cos(a)+y*Math.sin(a));my=c(y*Math.cos(a)-x*Math.sin(a))}
+ // turn against the phone, so the metal keeps facing the person holding it
+ mx=-c(x*Math.cos(a)+y*Math.sin(a));my=-c(y*Math.cos(a)-x*Math.sin(a))}
 if(window.DeviceOrientationEvent){addEventListener('deviceorientation',onTilt);
  // iPhone sends nothing until a tap and the visitor's own yes, so ask only when no tilt has arrived
  if(DeviceOrientationEvent.requestPermission)addEventListener('touchend',()=>{if(!tilt&&!still)DeviceOrientationEvent.requestPermission().catch(()=>{})},{once:true})}
@@ -217,7 +221,7 @@ function frame(now){
  const force=window.__dd||{};
  const F=force.F??(still?1:Math.min(HOLD,(now-T0)/DUR)+(entered?cl((now-entered)/DUR)*(1-HOLD):0));
  if(F>.62&&!burst){burst=true;knock(5,[35,45,60,40,25])}
- if(F>.93&&!forged){forged=true;S.glass()}
+ if(F>.93&&!forged){forged=true;S.glass();S.fade()}
  if(F>=.9999&&document.body.classList.contains('loading'))ready();
  if(dirty){dirty=false;size()}
  const W=cv.width,H=cv.height,time=force.t??(still?0:now/1000);
