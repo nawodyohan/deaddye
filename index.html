@@ -6,7 +6,7 @@
 *{box-sizing:border-box;margin:0}
 html{background:#0b0707;scrollbar-width:none}::-webkit-scrollbar{display:none}
 body{color:#e8e2de;font:18px/1.4 Bahnschrift,"Segoe UI",sans-serif}
-#track{height:260vh}
+#track{height:260vh}#more{height:420vh}#steps{height:400vh}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #end{position:fixed;left:0;right:0;bottom:6vh;display:flex;gap:12px 32px;justify-content:center;flex-wrap:wrap;padding:0 20px;text-align:center;opacity:0;visibility:hidden;text-shadow:0 1px 8px #000}
@@ -22,24 +22,39 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #cue{position:fixed;left:50%;bottom:5vh;width:2px;height:52px;margin-left:-1px;background:linear-gradient(#fff0,#e8e2de);opacity:0;transform-origin:top;animation:cue 2.2s ease-in-out infinite}
 @keyframes cue{0%{transform:scaleY(0)}60%,100%{transform:scaleY(1)}}
 .loading{overflow:hidden}
+#craft{position:fixed;left:var(--x,60%);top:var(--y,50%);width:var(--w,30%);visibility:hidden;opacity:0;font-size:17px;line-height:1.45}
+#craft h2{font:400 clamp(20px,1.85vw,40px)/1.1 Constantia,Georgia,"Noto Serif",serif;letter-spacing:.09em;text-transform:uppercase;color:#f4573c;margin-bottom:.8em;white-space:nowrap}
+#craft p{margin-bottom:1.1em}#craft .big{font-size:clamp(21px,1.75vw,32px);line-height:1.25;color:#fff;margin-bottom:.6em;text-wrap:balance}
+#craft a{color:#fff;text-underline-offset:5px}#craft a:hover{color:#f4573c}#craft a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media(max-aspect-ratio:95/100){#more{height:190vh}#steps{height:330vh}#craft{text-align:center;font-size:16px}#craft h2{font-size:22px;margin-bottom:.8em}#craft p{margin-bottom:1em}#craft .big{font-size:21px;margin-bottom:.55em}}
 @media(max-width:700px){#end{bottom:max(74px,11vh);font-size:16px;flex-direction:column;align-items:center;gap:8px}#snd{right:14px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){#cue{animation:none}}
+#row{position:fixed;inset:0;display:flex;overflow:hidden;visibility:hidden;z-index:1}#row article{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;background:#0b0707;transition:flex-grow .9s cubic-bezier(.3,0,.1,1);will-change:transform}#row article.on{flex-grow:3.2}
+#row video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:center/cover}
+#row article::after{content:"";position:absolute;inset:0;background:#0b0707;opacity:.62;transition:opacity .7s}#row article::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0b070700 48%,#0b0707e0 86%)}#row article.on::after{opacity:0}
+#row h3,#row p{position:absolute;z-index:2;left:clamp(16px,2vw,40px)}#row h3{bottom:132px;font:400 clamp(24px,2.5vw,48px)/1.1 Constantia,Georgia,"Noto Serif",serif;letter-spacing:.06em;text-transform:uppercase;color:#e8e2de;transition:color .5s}#row .on h3{color:#f4573c}
+#row p{top:calc(100% - 120px);width:min(330px,80vw);font-size:18px;line-height:1.4;text-wrap:balance;color:#fff;opacity:0;transition:opacity .35s}#row .on p{opacity:1;transition-delay:.35s}
+#row h2{position:absolute;z-index:3;left:0;right:0;top:0;padding:26px clamp(16px,2vw,40px) 70px;font:inherit;font-size:20px;color:#fff;background:linear-gradient(#0b0707d9,#0b070700)}
+@media(max-aspect-ratio:95/100){#row{flex-direction:column}#row article.on{flex-grow:2.6}#row h3{bottom:auto;top:calc(100% - 44px);font-size:24px;transition:color .5s,top .9s cubic-bezier(.3,0,.1,1)}#row .on h3{top:calc(100% - 112px)}#row p{top:calc(100% - 76px);font-size:16px}#row article:last-of-type h3{top:calc(100% - 52px)}#row article.on:last-of-type h3{top:calc(100% - 178px)}#row article:last-of-type p{top:calc(100% - 142px)}#row h2{padding:18px 16px 40px}#row article::before{background:linear-gradient(#0b070700 25%,#0b0707d9 66%)}#row article:last-of-type::before{background:linear-gradient(#0b070700 12%,#0b0707e6 46%)}}
+@media(prefers-reduced-motion:reduce){#row *{transition:none!important}}
 </style></head><body class="loading">
 <h1>Deaddye Studio</h1>
 <canvas id="c" aria-hidden="true"></canvas>
-<div id="track"></div>
+<div id="track"></div><div id="more"></div><div id="steps"></div>
 <div id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><p aria-hidden="true"><span id="word" style="display:flex"></span><span id="pct">0%</span></p><div id="bar"><b></b></div></div>
 <button id="enter">Click to enter</button>
 <button id="snd" aria-pressed="true">Sound on</button>
 <div id="cue" aria-hidden="true"></div>
-<div id="end"><span>Painted by hand with bleach. One of one.</span><a href="https://www.facebook.com/profile.php?id=61593598276197">See the work on Facebook</a></div>
+<section id="craft"><h2>Crafted for you</h2><p class="big">One iconic shirt, made for you alone.</p><p>It belongs to you and nobody else.</p><a href="https://www.facebook.com/profile.php?id=61593598276197">See the work on Facebook</a></section>
+<section id="row"><h2>How it is crafted</h2><article><video muted loop playsinline preload="none" data-f="chalk" aria-hidden="true"></video><h3>Chalk</h3><p>The drawing goes on the cloth first.</p></article><article><video muted loop playsinline preload="none" data-f="bleach" aria-hidden="true"></video><h3>Bleach</h3><p>Painted on by brush. It lifts the dye out, so nothing is printed.</p></article><article><video muted loop playsinline preload="none" data-f="build" aria-hidden="true"></video><h3>Build</h3><p>Layer after layer, until light and shadow show.</p></article><article><video muted loop playsinline preload="none" data-f="done" aria-hidden="true"></video><h3>Yours</h3><p>The finished shirt, and you own the only one.</p></article></section>
+<div id="end"><a href="https://www.facebook.com/profile.php?id=61593598276197">See the work on Facebook</a></div>
 
 <script src="files.js"></script><script src="sound/info.js"></script>
 <script id="fs" type="x-shader">#version 300 es
 precision highp float;
 uniform vec2 R,M,T,bgS; uniform float t,F,clipA,portrait,nameOn,px;
 uniform vec4 L,N; // centre xy, size zw (pixels, y down)
-uniform vec2 lod; uniform int pass; uniform sampler2D bg,lg,nm,dye; out vec4 o;
+uniform vec2 lod; uniform float Q,bu; uniform int pass; uniform sampler2D bg,lg,nm,dye,bl; out vec4 o;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -51,10 +66,11 @@ vec3 env(vec3 r){ // studio: soft sky, dark horizon, bright floor line, two stri
   v=mix(v,mix(.62,.20,smoothstep(-.10,-.85,y)),smoothstep(-.02,-.14,y));
   v+=.55*smoothstep(.20,.0,abs(r.x-.50-M.x*.6))+.35*smoothstep(.16,.0,abs(r.x+.58-M.x*.6));
   return vec3(.94,.96,1.)*v+vec3(.09,.012,.008)*smoothstep(-.1,-.7,y);}
-vec2 warp(vec2 p,vec4 b,float k){vec2 q=(p-b.xy)/b.w;q*=1.+dot(q,T)*k;q-=T*.012*k;return q*b.w/b.zw+.5;}
+vec2 warp(vec2 p,vec4 b,float k){if(any(greaterThan(abs(p-b.xy),b.zw*.8)))return vec2(-9.); // far away the bend would fold back and draw the shape again
+  vec2 q=(p-b.xy)/b.w;q*=1.+dot(q,T)*k;q-=T*.012*k;return q*b.w/b.zw+.5;}
 bool inb(vec2 q){return all(greaterThan(q,vec2(.002)))&&all(lessThan(q,vec2(.998)));}
 vec4 A(sampler2D s,vec2 q,float l){return inb(q)?textureLod(s,vec2(clamp(q.x,.002,.998)*.5,q.y),l):vec4(.5,.5,0,1);}
-vec4 B(sampler2D s,vec2 q,float l){return inb(q)?textureLod(s,vec2(clamp(q.x,.002,.998)*.5+.5,q.y),l):vec4(0);}
+vec4 B(sampler2D s,vec2 q,float l){if(!inb(q))return vec4(0);vec4 c=textureLod(s,vec2(clamp(q.x,.002,.998)*.5+.5,q.y),l);vec2 e=min(q,1.-q);c.g*=smoothstep(0.,.05,min(e.x,e.y));c.r*=smoothstep(.002,.010,min(e.x,e.y));return c;}
 float dyeAt(vec2 p){ // the weave stays still; only the dye moves through it, like slow flames
   float s=max(R.x/bgS.x,R.y/bgS.y)*1.04;
   vec2 u=(p-R*.5)/(bgS*s)+.5, a=u*2.2;
@@ -68,13 +84,55 @@ float dyeAt(vec2 p){ // the weave stays still; only the dye moves through it, li
   float d=mix(textureLod(bg,u+j+f*(a1-.5),0.).r,textureLod(bg,u+j+f*(a2-.5),0.).r,abs(a1*2.-1.));
   float lick=fbm(vec2(a.x*4.2+w1.x*3.4,a.y*1.15+t*.34)+w2*1.1);
   return clamp(d*(.62+.85*lick)+(lick-.50)*.62+near*.10,0.,1.);}
-vec3 cloth(vec2 p){
-  float d=texture(dye,vec2(p.x/R.x,1.-p.y/R.y)).r;
+vec3 red(float d,vec2 p){
   vec3 c=mix(vec3(.105,.062,.062),vec3(.42,.085,.075),smoothstep(.06,.38,d));
   c=mix(c,vec3(.80,.19,.13),smoothstep(.32,.68,d)); c=mix(c,vec3(1.,.42,.25),smoothstep(.66,1.,d));
   vec2 k=p/max(1.,R.y/900.);
   c*=.965+.07*(.5*(n(k*vec2(.05,.42))+n(k*vec2(.42,.05))));   // soft threads, no speckle
-  vec2 w=p/R-.5; return c*(1.-1.0*dot(w,w));}
+  return c;}
+vec3 cloth(vec2 p){vec2 w=p/R-.5; return red(texture(dye,vec2(p.x/R.x,1.-p.y/R.y)).r,p)*(1.-1.0*dot(w,w));}
+// second section: black cloth with bleach thrown on it. v: .35 is the edge of the bleach, above it is its strength
+float panel(vec2 q,vec4 a,float order){ // a: place in the atlas
+  if(any(lessThan(q,vec2(.004)))||any(greaterThan(q,vec2(.996))))return 0.;
+  vec2 e=min(q,1.-q); // drops thin out before the panel ends
+  return texture(bl,a.xy+q*a.zw).r-.5*(1.-smoothstep(0.,.10,a.z>a.w-.01&&a.w<.9?(a.y<.1?min(1.-q.x,q.y+.06):min(1.-q.x,q.y)):q.x))-1.1*(1.-smoothstep(0.,.30,Q*2.3-.45-order));}
+// the same burn that turns the red cloth black also creeps along the strokes: x: soot, y: glowing edge
+vec2 burn(vec2 z,float x){
+  vec2 d=vec2(fbm(z*5.+vec2(0.,t*.10)),fbm(z*5.+vec2(7.,-t*.08)))-.47;
+  float w=fbm(z*9.+d*1.6)-.47, f=fract(x*.62-t*.075+d.x*.55+w*.42);
+  float a=smoothstep(.0,.10,f)*(1.-smoothstep(.17,.38,f));          // sharp front, slower healing behind it
+  float e=smoothstep(.0,.05,f)*(1.-smoothstep(.05,.15,f))+smoothstep(.96,1.,f)*.8;
+  return vec2(a,e);}
+vec3 bleach(vec2 p,float ns){
+  vec2 p0=p; if(R.x>R.y)p.x=R.x-p.x; // wide screens: the wing stands on the empty left side, away from the words
+  vec2 z=p/bu, c=(p-R*.5)/bu;
+  vec2 w=vec2(n(z*7.+vec2(0.,t*.22)),n(z*7.+vec2(9.,t*.19)))-.5; w=w*.012-T*.006;
+  vec2 g=vec2((p.x-R.x)/bu/.56+(R.x<R.y?.80:.975),(z.y+.03)/1.12)+w*vec2(1.8,.9);
+  vec2 s=z/vec2(.60,.56)+w*1.7+vec2(.02,.02), b=vec2(z.x/.5+.02,.98-(R.y-p.y)/bu/.5)+w*2.;
+  float v1=panel(g,vec4(0,0,.5,1),length((g-vec2(.9,.42))*vec2(1,1.6))*.85+ns*.3);
+  float v2=panel(s,vec4(.5,0,.5,.5),s.x*.9+ns*.3), v3=panel(b,vec4(.5,.5,.5,.5),length(b-vec2(0,1))*.8+ns*.3), v=max(v1,max(v2,v3));
+  vec2 bn=vec2(0);
+  if(v>.02&&Q>.35){
+    vec2 e=(g-vec2(.88,.43))*vec2(1,2); float x=length(e);
+    if(v2>v1&&v2>=v3)x=s.x*1.1; else if(v3>v1)x=length(b-vec2(0,1))*1.2;
+    bn=burn(z,x)*smoothstep(.45,.95,Q);}
+  float fine=n(z*150.)*.6+n(z*330.)*.4; v+=(fine-.5)*.10*step(.02,v);
+  vec2 m=(p0-R*.5-M*R*.5)/bu; float near=exp(-dot(m,m)*7.);
+  float lick=fbm(vec2(z.x*4.,z.y*1.8+t*.16)+w*30.);
+  float k=smoothstep(.33,.37,v), tn=clamp((v-.35)/.65*(.34+.72*lick)+near*.24,0.,1.);
+  float far=smoothstep(.15,.75,length(c*vec2(R.y/R.x,1.)));
+  // the strokes are filled with the same living red cloth as the first page
+  float dy=texture(dye,vec2(p0.x/R.x,1.-p0.y/R.y)).r; vec3 live=red(clamp(.25+dy*.95+(tn-.35)*.22,0.,1.),p0)*mix(.62,1.,smoothstep(0.,.18,v-.35));
+  // colours: about 60 background, 30 second colour (metal, shirt, words), 10 the red of the first page
+  vec3 o=vec3(.024,.017,.017)+vec3(.13,.034,.026)*pow(fbm(z*2.3+3.),2.2)*far*1.5;
+  o+=vec3(.17,.030,.020)*smoothstep(.0,.35,v)*.35;
+  vec3 q=live;
+  vec3 res=mix(o,q,k*.96);
+  res=mix(res,o+vec3(.034,.010,.008),bn.x*k*.62);
+  res+=(vec3(.80,.20,.10)*bn.y*.55+vec3(1.,.50,.28)*bn.y*bn.y*.15)*k+vec3(1.,.16,.08)*bn.y*smoothstep(.05,.35,v)*(1.-k)*.18; // embers at the burning edge
+  if(portrait>.5)res*=mix(.22,1.,smoothstep(.24,.46,abs(p0.x/R.x-.5))); // phones: the middle stays black, the bleach keeps to the edges
+  else if(R.x>R.y)res*=mix(1.,.30,smoothstep(.20,.34,(p0.x-R.x*.5)/R.x)*smoothstep(.16,.30,p0.y/R.y)*smoothstep(1.02,.90,p0.y/R.y)); // calm behind the text
+  return res;}
 vec3 metal(vec3 a,float hgt){
   vec3 m=normalize(vec3((a.xy*2.-1.)+T*.24,1.0)); m.y=-m.y;
   vec3 e=env(reflect(vec3(0,0,-1),m));
@@ -84,13 +142,15 @@ void main(){
   vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
   if(pass==0){o=vec4(vec3(dyeAt(p)),1);return;}
   vec2 ql=warp(p,L,.16), qn=warp(p,N,.07);
-  float ns=F<.9999?fbm(p/R.y*7.):.5;
+  float ns=F<.9999||Q>0.?fbm(p/R.y*7.):.5;
   // cloth soaks outward from the logo once the iron has cooled
   float dist=length((p-L.xy)/R.y)+ns*.55;
   float soak=smoothstep(0.,.22,(F-.60)/.40*3.4-dist);
   vec3 base=vec3(.043,.028,.028);
-  vec3 c=mix(base,cloth(p),soak);
+  vec3 c=Q<1.?mix(base,cloth(p),soak):base;
   c+=vec3(.8,.12,.04)*soak*(1.-soak)*.7;
+  if(Q>0.){float up=smoothstep(0.,.20,Q*3.6-1.+p.y/R.y-ns*.7); // black climbs from below, burning at its edge
+    if(up>0.)c=mix(c,bleach(p,ns),up); c+=vec3(1.,.26,.12)*up*(1.-up)*1.1;}
   vec2 so=(vec2(-.010,.030)-T*vec2(.030,.022));
   c*=1.-.82*B(lg,ql-so,lod.x).g*smoothstep(.45,.7,F);
   float cl=portrait>.5?smoothstep(-px,px,p.y-clipA):smoothstep(-px,px,p.x-clipA);
@@ -123,6 +183,18 @@ void main(){
   c+=(h(p)-.5)/255.;
   o=vec4(c,1);
 }</script>
+<script id="pv" type="x-shader">#version 300 es
+precision highp float; uniform vec2 R,C; uniform float Z,ang,asp; layout(location=0) in vec3 a0; layout(location=1) in vec4 n0; out vec2 q; out vec3 nn; out float tint;
+void main(){vec3 p=a0*1.0239989, m=n0.xyz; tint=n0.w; q=vec2(p.x/asp+.5,.5-p.y);
+  float c=cos(ang),s=sin(ang); p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s); nn=vec3(m.x*c+m.z*s,m.y,m.z*c-m.x*s);
+  float w=3./(3.-p.z); vec2 a=(C+vec2(p.x,-p.y)*Z*w)/R; gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,-p.z*.5,1);}</script>
+<script id="pf" type="x-shader">#version 300 es
+precision highp float; uniform sampler2D ph; uniform float show,ang; uniform vec2 T; in vec2 q; in vec3 nn; in float tint; out vec4 o;
+void main(){vec3 c=texture(ph,q).rgb, m=normalize(nn);
+  c=mix(c,vec3(.60,.41,.29),smoothstep(.15,.85,tint)); c=mix(c,vec3(.075,.072,.068),smoothstep(.15,.85,-tint));
+  c*=.60+.66*max(dot(m,normalize(vec3(-.45+T.x*.7,.45-T.y*.4,.8))),0.);
+  c+=vec3(1.,.24,.14)*pow(clamp(1.-m.z,0.,1.),2.)*max(m.x,0.)*.42*(1.-smoothstep(.1,.6,-tint));   // red light from the bleach on the side
+  float a=show*smoothstep(1.,.885,q.y)*smoothstep(.0,.20,m.z); o=vec4(c*a,a);}</script>
 <script>
 const $=s=>document.querySelector(s),cv=$('#c'),D=window.DF,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gl=cv.getContext('webgl2',{antialias:false,powerPreference:'high-performance'});
@@ -162,7 +234,7 @@ let was=0,rung=false,forged=false;
 const ready=()=>document.body.classList.remove('loading');
 let failed=false;
 function fail(why){if(failed)return;failed=true;console.error(why);for(const q of ['#load','#snd','#enter','#cue','#c'])$(q)?.remove();
- document.documentElement.style.background=`#0b0707 url(still${innerWidth<innerHeight*.95?'-phone':''}.jpg) center/cover fixed`;ready();const e=$('#end');e.style.cssText='opacity:1;visibility:visible';
+ document.documentElement.style.background=`#0b0707 url(still${innerWidth<innerHeight*.95?'-phone':''}.jpg) center/cover fixed`;$('#craft')?.remove();$('#more')?.remove();$('#steps')?.remove();$('#row')?.remove();ready();const e=$('#end');e.style.cssText='opacity:1;visibility:visible';
  const m=document.createElement('p');m.id='why';m.innerHTML='<b></b><br><button>Try again</button>';m.firstChild.textContent='The animation could not start: '+String(why).replace(/^Uncaught (Error: )?/,'');m.lastChild.onclick=()=>location.reload();document.body.append(m)}
 addEventListener('error',e=>{if(e.message&&!entered)fail(e.message)});
 if(!gl||!D)fail(gl?'a file is missing':'this browser has no WebGL2');
@@ -171,12 +243,24 @@ const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShade
 const P=gl.createProgram();
 gl.attachShader(P,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));
 gl.attachShader(P,sh(gl.FRAGMENT_SHADER,$('#fs').textContent.trim()));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error('graphics: '+(gl.getProgramInfoLog(P)||'').slice(0,160));gl.useProgram(P);
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('the phone ran out of graphics memory')});gl.bindVertexArray(gl.createVertexArray());
-const U=k=>gl.getUniformLocation(P,k),u={};for(const k of ['R','M','T','bgS','t','F','clipA','portrait','nameOn','px','L','N','lod','pass','nm'])u[k]=U(k);
-const tex=async(i,src,name)=>{const im=new Image;im.src=src;await im.decode();if(src.startsWith('blob:'))URL.revokeObjectURL(src);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('the phone ran out of graphics memory')});const flat=gl.createVertexArray();gl.bindVertexArray(flat);
+const U=k=>gl.getUniformLocation(P,k),u={};for(const k of ['R','M','T','bgS','t','F','clipA','portrait','nameOn','px','L','N','lod','pass','nm','Q','bu','bl'])u[k]=U(k);
+const tex=async(i,src,name,pre)=>{const im=new Image;im.src=src;await im.decode();if(src.startsWith('blob:'))URL.revokeObjectURL(src);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pre);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);
  const w=i?gl.CLAMP_TO_EDGE:gl.MIRRORED_REPEAT;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.uniform1i(U(name),i)};
+gl.uniform1i(u.bl,5);
+// the person: a 3D model bent to the photo by tools/fit_model.py, with the photo as its skin, so it can turn
+const V=gl.createProgram(),v={};gl.attachShader(V,sh(gl.VERTEX_SHADER,$('#pv').textContent.trim()));gl.attachShader(V,sh(gl.FRAGMENT_SHADER,$('#pf').textContent.trim()));gl.linkProgram(V);
+let man=false;if(gl.getProgramParameter(V,gl.LINK_STATUS)){for(const k of ['R','C','Z','ang','asp','ph','show','T'])v[k]=gl.getUniformLocation(V,k);gl.useProgram(V);gl.uniform1i(v.ph,6);gl.useProgram(P)}else console.error(gl.getProgramInfoLog(V));
+function person(W,H,x,y,h,ang,show){gl.useProgram(V);gl.uniform2f(v.R,W,H);gl.uniform2f(v.C,x,y);gl.uniform1f(v.Z,h);gl.uniform1f(v.ang,ang);gl.uniform1f(v.asp,ASP);gl.uniform1f(v.show,show);gl.uniform2f(v.T,tx,ty);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);gl.bindVertexArray(body.vao);gl.drawElements(gl.TRIANGLES,body.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(flat);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(P)}
+let body;function mesh(b){const [,n,i]=new Uint32Array(b,0,4),pl=Math.ceil(n*6/4)*4,vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ const buf=(k,a)=>{gl.bindBuffer(k,gl.createBuffer());gl.bufferData(k,a,gl.STATIC_DRAW)};
+ buf(gl.ARRAY_BUFFER,new Int16Array(b,16,n*3));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,true,0,0);
+ buf(gl.ARRAY_BUFFER,new Int8Array(b,16+pl,n*4));gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.BYTE,true,4,0);
+ buf(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(b,16+pl+n*4,i));gl.bindVertexArray(flat);body={vao,n:i}}
+const ASP=1529/1300,craft=$('#craft');let sq=0;
 // dye buffer
 const fb=gl.createFramebuffer(),ft=gl.createTexture();let fw=0,fh=0;
 const top=()=>Math.max(1,Math.min(Math.max(devicePixelRatio||1,2),3840/Math.max(innerWidth,innerHeight)));
@@ -205,6 +289,15 @@ if(window.DeviceOrientationEvent){addEventListener('deviceorientation',onTilt);
 // a small knock: the metal shakes on screen, and phones that allow it vibrate too (iPhone does not)
 let shake=0,burst=false;
 function knock(px,pattern){if(still)return;shake=px;if(forged)S.thump(px*.07);if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate(pattern)}
+// third section: the studio's own process clips in a row. The one being read opens up; the files load once the second section is on screen
+const row=$('#row'),strips=[...row.querySelectorAll('article')],clips=strips.map(a=>a.querySelector('video'));let pq=0,asked=false,playing=false,stage=-1;
+function process(goal,por,dt,force){pq=force??(still?goal:pq+(goal-pq)*(1-Math.exp(-dt*7)));if(pq<.0005&&!goal)pq=0;
+ if(!asked&&(sq>.3||goal>0)){asked=true;for(const v of clips){const f='video/'+v.dataset.f;v.style.backgroundImage=`url(${f}.webp)`;v.src=f+(Math.min(innerWidth,innerHeight)<700?'-phone':'')+'.mp4'}}
+ const on=pq>0;if(on!==playing){playing=on;row.style.visibility=on?'visible':'hidden';for(const v of clips)on&&!still?v.play().catch(()=>{}):v.pause()}
+ if(!on)return false;
+ strips.forEach((a,i)=>{const k=1-ease(cl((pq-.028*i)/.15));a.style.transform=k?(por?`translateX(${(i%2?-1:1)*k*101}%)`:`translateY(${(i%2?-1:1)*k*101}%)`):'none'});row.firstElementChild.style.opacity=cl((pq-.17)/.05);
+ const n=pq<.24?-1:Math.min(3,Math.floor((pq-.24)/.19));if(n!==stage){stage=n;strips.forEach((a,i)=>a.classList.toggle('on',i===n))}
+ const full=pq>.25;row.style.background=full?'#0b0707':'none';return full}
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,mix=(a,b,k)=>a+(b-a)*k,cl=x=>Math.min(1,Math.max(0,x));
 let sx=0,sy=0;const DUR=4200,HOLD=.17;
 function frame(now){if(failed)return;
@@ -220,26 +313,41 @@ function frame(now){if(failed)return;
  const gxx=mx+(still?0:.10*Math.sin(time*.7)),gyy=my+(still?0:.10*Math.cos(time*.55));
  for(let i=0;i<2;i++){const d=dt/2;vx+=((gxx-tx)*46-vx*7.5)*d;vy+=((gyy-ty)*46-vy*7.5)*d;tx+=vx*d;ty+=vy*d}
  sx+=(mx-sx)*(1-Math.exp(-dt*4));sy+=(my-sy)*(1-Math.exp(-dt*4));
- const goal=cl(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));sp=force.s??(still?goal:sp+(goal-sp)*(1-Math.exp(-dt*7)));
+ const t1=$('#track').offsetHeight-innerHeight,goal=cl(scrollY/Math.max(1,t1)),goal2=cl((scrollY-t1)/Math.max(1,$('#more').offsetHeight));sq=force.q??(still?goal2:sq+(goal2-sq)*(1-Math.exp(-dt*6)));if(sq<.0005&&!goal2)sq=0;
+ const covered=process(cl((scrollY-t1-$('#more').offsetHeight)/Math.max(1,$('#steps').offsetHeight)),W<H*.95,dt,force.p);sp=force.s??(still?goal:sp+(goal-sp)*(1-Math.exp(-dt*7)));
  const g=sp>.12?1:0;if(g!==was){S.slide(g);was=g}if(sp>.84&&!rung){S.glass(.04);knock(3,[25,40,15]);rung=true}if(sp<.5)rung=false;
  const e=ease(cl(sp/.85)),por=W<H*.95;
  // measurements come from the brand's own cover: emblem 243x235, name 408x160 units
  const k0=Math.min(W*(por?.72:.80)/243,H*.66/235),k1=por?Math.min(W*.84/390,H*.7/430):Math.min(W*.80/679,H*.58/235),k=mix(k0,k1,e);
  const nm=nameFor(por);
- const lw=D.logoSize[0]*.211*k,lh=D.logoSize[1]*.211*k,nw=D.nameSize[0]*k1,nh=D.nameSize[1]*k1;
  let lx=W/2,ly=H*.49,nx,ny,clip;
  if(por){ly=mix(H*.49,H*.49-88*k1,e);clip=ly+116*k;nx=W/2;ny=mix(ly,H*.49+128*k1,e);
-  lx-=.0875*lw} // centre the letter itself; its thin tail hangs out to the left
+  lx-=.0875*D.logoSize[0]*.211*k} // centre the letter itself; its thin tail hangs out to the left
  else{lx=mix(W/2,W/2-218*k1,e);clip=lx+121*k;const end=W/2+136*k1;nx=mix(lx-90*k1,end,e);ny=ly+13*k1}
+ // second section: emblem to the top, name to the right (below the person on phones), the person rises in the middle and turns
+ let kl=k,kn=k1,Q=0;const cs=craft.style;
+ if(sq>0){Q=cl(sq/.42);const a=ease(cl(sq/.26)),up=1-Math.pow(1-cl((sq-.17)/.26),3),turn=cl((sq-.30)/.66),px=W/innerWidth;
+  const ph=por?Math.min(W*.80/ASP,H*.31):Math.min(H*.74,W*.56/ASP),pw=ph*ASP,col=Math.max(250*px,W*.215),mar=Math.max(24*px,W*.03);
+  const cx=por?W/2:Math.min(W/2,W-mar-col-pw*.5),cyy=por?H*.17+ph/2:H-ph*.5,nwT=por?Math.min(W*.46,H*.24):Math.min(col,H*.46),x0=por?W*.06:Math.max(W-mar-col,cx+pw*.5);
+  kl=mix(k,(por?Math.min(H*.095,W*.24):H*.19)/277.7,a);const lwT=1360*.211*kl;lx=mix(lx,cx-(por?.0875*lwT:.03*lwT),a);ly=mix(ly,por?H*.085:H*.125,a);
+  kn=mix(k1,nwT/D.nameSize[0],a);nx=mix(nx,por?W/2:x0+nwT/2,a);const nyT=por?H*.17+ph+H*.075:H*.33;ny=mix(ny,nyT,a);
+  clip=mix(clip,por?0:-W,cl(a*2));
+  const inn=cl((sq-.34)/.10);cs.setProperty('--x',x0/px+'px');cs.setProperty('--w',(por?W*.88:W-mar-x0)/px+'px');cs.setProperty('--y',(nyT+(por?nwT*.27+H*.018:nwT*.25))/px+'px');
+  cs.opacity=inn;cs.visibility=inn>.01&&!covered?'visible':'hidden';cs.transform=por?`translateY(${(1-inn)*24}px)`:`translateX(${(1-inn)*70}px)`;
+  // more to the right than to the left: the photo has no front of the face
+  man={x:cx,y:cyy+(1-up)*(H-cyy+ph*.55),h:ph,ang:force.a??Math.max(-.70,Math.min(.13,-.64+turn*.73+tx*.08)),show:cl((sq-.16)/.05)}
+ }else{man=null;if(cs.visibility!=='hidden')cs.visibility='hidden'}
+ const lw=D.logoSize[0]*.211*kl,lh=D.logoSize[1]*.211*kl,nw=D.nameSize[0]*kn,nh=D.nameSize[1]*kn;gl.uniform1f(u.Q,Q);gl.uniform1f(u.bu,por?Math.min(H*.62,W):Math.min(H,W*1.5));
  if(shake>.05){const q=shake*W/innerWidth,a=q*Math.sin(now*.095),b=q*Math.sin(now*.121+1);lx+=a;nx+=a;ly+=b;ny+=b;shake*=Math.exp(-dt*6)}else shake=0;
  gl.uniform2f(u.M,sx,sy);gl.uniform2f(u.T,tx,ty);gl.uniform2f(u.bgS,...D.bgSize);
  gl.uniform1f(u.t,time);gl.uniform1f(u.F,F);gl.uniform1f(u.clipA,clip);gl.uniform1f(u.portrait,+por);gl.uniform1f(u.nameOn,cl((e-.12)/.5));gl.uniform1f(u.px,scale*1.2);
  gl.uniform1i(u.nm,nm.i);
  gl.uniform4f(u.L,lx,ly,lw,lh);gl.uniform4f(u.N,nx,ny,nw,nh);
  gl.uniform2f(u.lod,Math.max(0,Math.log2(D.px[logoFile]/lw)+.35),Math.max(0,Math.log2(D.px[nm.f]/nw)+.35));
- gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,fw,fh);gl.uniform1i(u.pass,0);gl.uniform2f(u.R,fw,fh);gl.drawArrays(gl.TRIANGLES,0,3);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,ft);gl.viewport(0,0,W,H);gl.uniform1i(u.pass,1);gl.uniform2f(u.R,W,H);gl.drawArrays(gl.TRIANGLES,0,3);
- const en=cl((sp-.82)/.15),E=$('#end').style;E.opacity=en;E.visibility=en>.02?'visible':'hidden';$('#cue').style.opacity=F<.9999?0:cl(1-sp*8);
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,fw,fh);gl.uniform1i(u.pass,0);gl.uniform2f(u.R,fw,fh);if(!covered)gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,ft);gl.viewport(0,0,W,H);gl.uniform1i(u.pass,1);gl.uniform2f(u.R,W,H);if(!covered)gl.drawArrays(gl.TRIANGLES,0,3);
+ if(!covered&&man&&manReady&&man.show>0)person(W,H,man.x,man.y,man.h,man.ang,man.show);
+ $('#cue').style.opacity=F<.9999?0:Math.max(cl(1-sp*8),cl((sp-.95)*20)*cl(1-sq*25));
  if(raw>.024&&raw<1){if((slow+=raw>.07?10:1)>40&&scale>1){scale=Math.max(1,scale*(raw>.07?.6:.85));dirty=true;slow=0}}else slow=Math.max(0,slow-1);
  requestAnimationFrame(frame)}
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -252,12 +360,17 @@ function scramble(now){const goal=loaded?1:Math.min(.97,got/total);if(goal>shown
  bar.style.transform=`scaleX(${shown})`;
  if(shown<1)requestAnimationFrame(scramble);else{cells.forEach((c,i)=>{c.className='ok';c.textContent=word[i]});$('#pct').textContent='100%';setTimeout(()=>{box.classList.add('done');setTimeout(()=>box.remove(),500);finish()},260)}}
 requestAnimationFrame(scramble);
-const local=location.protocol==='file:';let embedded;
+const local=location.protocol==='file:';let embedded,lateJob,manReady=false;window.__more=()=>manReady;
+// the second section loads after the page has opened, so the first screen is not held up
+const late=['bleach','person3d','skin','skin-phone'];
+function loadMore(){const who=tall&&innerWidth*(devicePixelRatio||1)<1500?'skin-phone':'skin';
+ get('bleach').then(s=>tex(5,s,'bl')).then(()=>Promise.all([get('person3d').then(s=>fetch(s)).then(a=>a.arrayBuffer()).then(mesh),get(who).then(s=>tex(6,s,'ph'))])).then(()=>{manReady=true}).catch(e=>console.warn('second section: '+e.message))}
 async function get(f){
+ if(local&&late.includes(f)){if(!window.DM)await(lateJob??=new Promise((ok,no)=>{const e=document.createElement('script');e.src='more.js';e.onload=ok;e.onerror=no;document.head.append(e)}));return DM[f]}
  if(local&&f==='sound'){if(!window.DDS)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='sound/embedded.js';e.onload=ok;e.onerror=no;document.head.append(e)});got+=D.size[f];return DDS}
  if(local){embedded??=new Promise((ok,no)=>{const e=document.createElement('script');e.src='assets.js';e.onload=ok;e.onerror=no;document.head.append(e)});await embedded;got+=D.size[f];return DD[f]}
  // weak connections: a transfer that goes quiet for 10 s is dropped, and every retry continues from the bytes already here
- const url=`${f==='sound'?'sound/loading.mp3':'img/'+f+'.webp'}?v=${D.size[f]}`;let parts=[],have=0;
+ const url=`${f==='sound'?'sound/loading.mp3':f==='person3d'?'person3d.bin':'img/'+f+'.webp'}?v=${D.size[f]}`;let parts=[],have=0;
  for(let fails=0;;){const stop=new AbortController,before=have;let quiet;const alive=()=>{clearTimeout(quiet);quiet=setTimeout(()=>stop.abort(),10000)};
   try{alive();const a=await fetch(url,{signal:stop.signal,cache:have?'no-store':'default',headers:have?{Range:`bytes=${have}-`}:{}});
    if(!a.ok)throw Error('HTTP '+a.status);
@@ -276,7 +389,7 @@ function nameFor(k){if(names[k].ready)return names[k];loadName(k).catch(()=>{});
 D.size.sound=(window.DS||{}).size||0;
 const loadSound=()=>get('sound').then(u=>fetch(u)).then(a=>a.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,44100).decodeAudioData(b)).then(b=>{sample=b}).catch(()=>{}); // the page still opens without it
 total=D.size.sound+D.size.bg+D.size[logoFile]+D.size[names[tall].f];
-Promise.all([get('bg').then(s=>tex(0,s,'bg')),get(logoFile).then(s=>tex(1,s,'lg')),loadName(tall),loadSound()]).then(()=>{loaded=true;return lineDone}).then(()=>{scrollTo(0,0);T0=prev=performance.now();gate();requestAnimationFrame(frame)})
+Promise.all([get('bg').then(s=>tex(0,s,'bg')),get(logoFile).then(s=>tex(1,s,'lg')),loadName(tall),loadSound()]).then(()=>{loaded=true;return lineDone}).then(()=>{scrollTo(0,0);T0=prev=performance.now();gate();requestAnimationFrame(frame);loadMore()})
  .catch(e=>fail(e.message));
 }
 </script></body></html>

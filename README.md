@@ -4,6 +4,8 @@ Landing page for Deaddye Studio, hand-painted bleach art on clothing from Sri La
 
 - The emblem forms from molten metal and cools into chrome; scrolling brings out the name.
 - 3D chrome, moving dye background and sound are all generated in the browser (WebGL2 and Web Audio, no libraries).
+- Crafted for you: bleach art burns in around a 3D person wearing the shirt.
+- How it is crafted: four looping clips of the process.
 - Mouse on a computer, tilt on a phone. Android phones also vibrate.
 
 ## Run
